@@ -18,8 +18,7 @@ function getConnection(): PDO
         $password = $localConfig['password'] ?? '';
     }
 
-    $dsn = sprintf('pgsql:host=%s;port=%s;dbname=%s', $host, $port, $database);
-
+     $dsn = sprintf('pgsql:host=%s;port=%s;dbname=%s;sslmode=require', $host, $port, $database);
     return new PDO($dsn, (string) $username, (string) $password, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
