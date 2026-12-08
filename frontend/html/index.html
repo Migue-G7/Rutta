@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#147D68">
+  <title>RUTTA | Viaja mejor, comparte camino</title>
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" data-view="search" aria-label="RUTTA">
+        <img src="../../assets/rutta-logo.png" alt="RUTTA">
+      </a>
+      <nav class="navigation" aria-label="Navegación principal">
+        <button data-view="search" class="active">⌕ &nbsp;Buscar viajes</button>
+        <button data-view="trips">▣ &nbsp;Mis viajes</button>
+        <button id="publish-nav" data-view="publish">▱ &nbsp;Publicar viaje</button>
+      </nav>
+      <div class="account">
+        <div class="notification-wrap">
+          <button id="bell" class="bell" aria-label="Notificaciones">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+            <span id="notification-dot" class="dot hidden"></span>
+          </button>
+          <section id="notification-panel" class="notification-panel hidden" aria-label="Notificaciones recientes">
+            <h2>Notificaciones</h2>
+            <div id="notifications"></div>
+          </section>
+        </div>
+        <select id="active-user" aria-label="Cambiar rol y usuario"></select>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-search" class="view">
+      <div class="searchbar">
+        <label>Origen<input id="origin-filter" placeholder="Universidad"></label>
+        <label>Destino<input id="destination-filter" placeholder="Centro"></label>
+        <label>Fecha<input id="date-filter" type="date"></label>
+        <label>Pasajeros<input value="1 Adulto" readonly></label>
+        <button id="search-button" class="primary">⌕ &nbsp;Buscar</button>
+      </div>
+      <div class="search-layout">
+        <aside class="filters">
+          <div class="filter-heading"><h1>Filtros</h1><button id="clear-filters">Limpiar todo</button></div>
+          <label class="filter-label" for="price-filter">Aporte máximo</label>
+          <input id="price-filter" type="range" min="1000" max="15000" step="500" value="15000">
+          <div class="range-labels"><span>$1.000</span><span id="price-label">$15.000 COP</span></div>
+          <label class="filter-label">Horario de salida</label>
+          <div id="time-filters" class="chips">
+            <button class="chip active" data-time="morning">Mañana</button>
+            <button class="chip" data-time="afternoon">Tarde</button>
+            <button class="chip" data-time="night">Noche</button>
+          </div>
+          <label class="filter-label">Cupos disponibles</label>
+          <div id="seat-filters" class="chips">
+            <button class="chip active" data-seats="1">1</button>
+            <button class="chip" data-seats="2">2</button>
+            <button class="chip" data-seats="3">3</button>
+            <button class="chip" data-seats="4">4</button>
+          </div>
+          <p class="filter-note">● &nbsp;Tu viaje compartido reduce emisiones de CO₂.</p>
+        </aside>
+        <section class="results">
+          <div class="results-heading">
+            <span id="ride-count">Viajes disponibles</span>
+            <label>Ordenar por
+              <select id="sort"><option value="time">Hora de salida</option><option value="price">Aporte</option></select>
+            </label>
+          </div>
+          <div id="ride-list" class="ride-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="view-confirm" class="view hidden">
+      <button id="back-search" class="back-link">← &nbsp;Volver a viajes</button>
+      <div class="steps"><span>✓ &nbsp;1. Viaje elegido</span><i></i><strong>2. Reserva RUTTA</strong></div>
+      <p class="secure-label">♙ &nbsp;RESERVA SEGURA</p>
+      <h1 class="confirm-title">Confirma tu viaje</h1>
+      <p class="confirm-subtitle">Revisa los datos y confirma tu cupo. No se procesarán pagos reales.</p>
+      <div class="confirm-cards">
+        <article class="confirm-card">
+          <h2>Tu cupo</h2>
+          <div class="route-summary"><span class="route-dots"></span><strong id="confirm-route"></strong></div>
+          <p id="confirm-driver" class="muted"></p>
+        </article>
+        <article class="confirm-card">
+          <h2>Resumen</h2>
+          <div class="summary-row"><span>1 cupo</span><span id="confirm-price"></span></div>
+          <div class="summary-row total"><strong>Total</strong><strong id="confirm-total"></strong></div>
+          <button id="confirm-button" class="primary full-width">✓ &nbsp;Confirmar reserva</button>
+        </article>
+      </div>
+    </section>
+
+    <section id="view-trips" class="view hidden">
+      <p class="eyebrow">TU ACTIVIDAD</p>
+      <h1 class="page-title">Mis viajes</h1>
+      <p class="muted">Consulta tus próximos trayectos y el historial de tus viajes.</p>
+      <div class="trip-tabs">
+        <button class="active" data-trip-filter="upcoming">Próximos</button>
+        <button data-trip-filter="history">Historial</button>
+      </div>
+      <div id="my-trips" class="my-trips"></div>
+    </section>
+
+    <section id="view-publish" class="view hidden">
+      <p class="eyebrow">COMPARTE EL CAMINO</p>
+      <h1 class="page-title">Publicar viaje</h1>
+      <p class="muted">Completa los detalles del trayecto.</p>
+      <form id="publish-form" class="publish-card">
+        <label>Origen<input name="origen" required placeholder="Politécnico JIC"></label>
+        <label>Destino<input name="destino" required placeholder="Parque de Envigado"></label>
+        <label>Fecha<input name="fecha" id="publish-date" type="date" required></label>
+        <label>Hora<input name="hora" type="time" required></label>
+        <label>Cupos<input name="cupos" type="number" min="1" max="8" value="3" required></label>
+        <label>Aporte por cupo (COP)<input name="aporte_cupo" type="number" min="1" value="9000" required></label>
+        <button class="primary">Publicar viaje</button>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img class="footer-logo" src="../../assets/rutta-logo-dark.png" alt="RUTTA">
+        <small>Viaja mejor, comparte camino.</small>
+      </div>
+      <nav><a href="#como-funciona">Cómo funciona</a><a href="#seguridad">Seguridad</a><a href="#legal">Legal</a><a href="#privacidad">Privacidad</a><a href="#contacto">Contacto</a></nav>
+    </div>
+  </footer>
+
+  <div id="time-modal" class="modal hidden">
+    <form id="time-form" class="modal-card">
+      <button type="button" id="close-time" class="modal-close" aria-label="Cerrar">×</button>
+      <h2>Cambiar hora</h2><p id="time-route" class="muted"></p>
+      <input id="trip-id" type="hidden">
+      <label>Nueva fecha y hora<input id="new-time" type="datetime-local" required></label>
+      <button class="primary full-width">Guardar cambio</button>
+    </form>
+  </div>
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="../js/app.js" defer></script>
+</body>
+</html>
