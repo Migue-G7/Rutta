@@ -104,16 +104,25 @@ CREATE TABLE IF NOT EXISTS CALIFICACION (
 	CONSTRAINT fk_idPasCalificacion FOREIGN KEY (id_pasajero) REFERENCES PASAJERO(id)
 );
 
--- Datos mínimos para demostrar la suscripción y las notificaciones Observer
-DELETE FROM NOTIFICACION WHERE id_viaje IN
-	('V001', 'V002', 'V003', 'V004', 'V005', 'V006', 'V007', 'V008',
-	 'V009', 'V010', 'V011', 'V012', 'V013');
-DELETE FROM RESERVA_VIAJE WHERE id_viaje IN
-	('V001', 'V002', 'V003', 'V004', 'V005', 'V006', 'V007', 'V008',
-	 'V009', 'V010', 'V011', 'V012', 'V013');
-DELETE FROM VIAJE WHERE idViaje IN
-	('V001', 'V002', 'V003', 'V004', 'V005', 'V006', 'V007', 'V008',
-	 'V009', 'V010', 'V011', 'V012', 'V013');
+-- Reinicia los viajes que aparecen en la búsqueda y sus datos dependientes.
+DELETE FROM NOTIFICACION n
+USING VIAJE v
+WHERE n.id_viaje = v.idviaje
+  AND v.estado IN ('Publicado', 'Confirmado')
+  AND v.cuposdisponibles > 0
+  AND v.fechahorasalida >= CURRENT_TIMESTAMP;
+
+DELETE FROM RESERVA_VIAJE r
+USING VIAJE v
+WHERE r.id_viaje = v.idviaje
+  AND v.estado IN ('Publicado', 'Confirmado')
+  AND v.cuposdisponibles > 0
+  AND v.fechahorasalida >= CURRENT_TIMESTAMP;
+
+DELETE FROM VIAJE
+WHERE estado IN ('Publicado', 'Confirmado')
+  AND cuposdisponibles > 0
+  AND fechahorasalida >= CURRENT_TIMESTAMP;
 
 INSERT INTO USUARIO (id, nombre, email) VALUES
 	('U001', 'Carlos Mendoza', 'carlos@rutta.local'),
@@ -146,15 +155,15 @@ INSERT INTO VIAJE
 	(idViaje, origen, destino, fechaHoraSalida, aporteCupo, cuposDisponibles, estado, id_transportista)
 VALUES
 	('V009', 'Ciudad del Río', 'El Poblado',
-	 TIMESTAMP '2026-12-12 08:00:00', 7000, 3, 'Publicado', 'U003'),
+	 CURRENT_DATE + INTERVAL '4 days' + INTERVAL '08:00', 7000, 3, 'Publicado', 'U003'),
 	('V010', 'Laureles', 'Universidad de Antioquia',
-	 TIMESTAMP '2026-12-13 08:45:00', 6000, 3, 'Publicado', 'U004'),
+	 CURRENT_DATE + INTERVAL '5 days' + INTERVAL '08:45', 6000, 3, 'Publicado', 'U004'),
 	('V011', 'Parque de Envigado', 'Politécnico JIC',
-	 TIMESTAMP '2026-12-14 09:30:00', 8500, 2, 'Publicado', 'U005'),
+	 CURRENT_DATE + INTERVAL '6 days' + INTERVAL '09:30', 8500, 2, 'Publicado', 'U005'),
 	('V012', 'Estadio', 'El Poblado',
-	 TIMESTAMP '2026-12-15 10:15:00', 7500, 4, 'Publicado', 'U006'),
+	 CURRENT_DATE + INTERVAL '7 days' + INTERVAL '10:15', 7500, 4, 'Publicado', 'U006'),
 	('V013', 'Politécnico JIC', 'Parque de Envigado',
-	 TIMESTAMP '2026-12-11 08:30:00', 9000, 3, 'Publicado', 'U001')
+	 CURRENT_DATE + INTERVAL '3 days' + INTERVAL '08:30', 9000, 3, 'Publicado', 'U001')
 ON CONFLICT (idViaje) DO UPDATE SET
 	origen = EXCLUDED.origen,
 	destino = EXCLUDED.destino,

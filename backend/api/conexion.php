@@ -18,7 +18,15 @@ function getConnection(): PDO
         $password = $localConfig['password'] ?? '';
     }
 
-     $dsn = sprintf('pgsql:host=%s;port=%s;dbname=%s;sslmode=require', $host, $port, $database);
+    $sslMode = getenv('RUTTA_DB_SSLMODE');
+    if ($sslMode === false || $sslMode === '') {
+        $sslMode = in_array(strtolower((string) $host), ['localhost', '127.0.0.1', '::1'], true)
+            ? 'disable'
+            : 'require';
+    }
+
+    $dsn = sprintf('pgsql:host=%s;port=%s;dbname=%s;sslmode=%s', $host, $port, $database, $sslMode);
+
     return new PDO($dsn, (string) $username, (string) $password, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
