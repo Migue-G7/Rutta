@@ -58,6 +58,7 @@ main { width: 100%; max-width: 816px; flex: 1; margin: 0 auto; padding: 20px 0 4
 .avatar { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: #E5F1EE; color: var(--green); font-weight: 700; }
 .driver-name { font-size: 10px; }
 .rating, .seats { margin-top: 4px; color: #788991; font-size: 9px; }
+.ride-date { margin-bottom: 2px; color: #788991; font-size: 9px; }
 .time { font-size: 15px; font-weight: 700; }
 .route { margin-top: 4px; font-size: 9px; }
 .route b, .trip-route span { color: var(--green); }

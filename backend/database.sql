@@ -1,7 +1,9 @@
 /* Creación de Tablas*/
 
+BEGIN;
+
 -- Tabla Usuario
-CREATE TABLE USUARIO (
+CREATE TABLE IF NOT EXISTS USUARIO (
 	id VARCHAR(10),
 	nombre VARCHAR(100) NOT NULL,
 	email VARCHAR(100) NOT NULL CONSTRAINT uq_emailUsuario UNIQUE,
@@ -9,7 +11,7 @@ CREATE TABLE USUARIO (
 );
 
 -- Creación de atributos multivalorados
-CREATE TABLE USUARIO_TELEFONO (
+CREATE TABLE IF NOT EXISTS USUARIO_TELEFONO (
 	id_usuario VARCHAR(10) NOT NULL,
 	telefono VARCHAR(20) NOT NULL,
 	CONSTRAINT fk_idtelusuario FOREIGN KEY (id_usuario) REFERENCES USUARIO(id),
@@ -17,21 +19,21 @@ CREATE TABLE USUARIO_TELEFONO (
 );
 
 -- Especializaciones
-CREATE TABLE TRANSPORTISTA (
+CREATE TABLE IF NOT EXISTS TRANSPORTISTA (
 	id VARCHAR(10),
 	licenciaConduccion VARCHAR(20) NOT NULL CONSTRAINT uq_licenciaTransportista UNIQUE,
 	CONSTRAINT pk_idTransportista PRIMARY KEY (id),
 	CONSTRAINT fk_idTransportista FOREIGN KEY (id) REFERENCES USUARIO(id)
 );
 
-CREATE TABLE PASAJERO (
+CREATE TABLE IF NOT EXISTS PASAJERO (
 	id VARCHAR(10),
 	CONSTRAINT pk_idPasajero PRIMARY KEY (id),
 	CONSTRAINT fk_idPasajero FOREIGN KEY (id) REFERENCES USUARIO(id)
 );
 
 -- Tabla Vehiculo
-CREATE TABLE VEHICULO (
+CREATE TABLE IF NOT EXISTS VEHICULO (
 	placa VARCHAR(20),
 	modelo VARCHAR(50) NOT NULL,
 	marca VARCHAR(50) NOT NULL,
@@ -43,7 +45,7 @@ CREATE TABLE VEHICULO (
 );
 
 -- Tabla Viaje (Se agrega fechaHoraSalida para el caso de uso Observer)
-CREATE TABLE VIAJE (
+CREATE TABLE IF NOT EXISTS VIAJE (
 	idViaje VARCHAR(10),
 	origen VARCHAR(100) NOT NULL,
 	destino VARCHAR(100) NOT NULL,
@@ -58,7 +60,7 @@ CREATE TABLE VIAJE (
 );
 
 -- Relación N a N entre Viaje y Pasajero (Actúa como lista de suscriptores persistente)
-CREATE TABLE RESERVA_VIAJE (
+CREATE TABLE IF NOT EXISTS RESERVA_VIAJE (
 	id_pasajero VARCHAR(10) NOT NULL,
 	id_viaje VARCHAR(10) NOT NULL,
 	fechaReserva TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -68,7 +70,7 @@ CREATE TABLE RESERVA_VIAJE (
 );
 
 -- Tabla Notificación (Almacena las alertas emitidas por el Observer)
-CREATE TABLE NOTIFICACION (
+CREATE TABLE IF NOT EXISTS NOTIFICACION (
 	idNotificacion SERIAL PRIMARY KEY,
 	id_usuario VARCHAR(10) NOT NULL,
 	id_viaje VARCHAR(10) NOT NULL,
@@ -80,7 +82,7 @@ CREATE TABLE NOTIFICACION (
 );
 
 -- Tabla Reporte
-CREATE TABLE REPORTE (
+CREATE TABLE IF NOT EXISTS REPORTE (
 	idReporte VARCHAR(10),
 	fecha DATE NOT NULL DEFAULT CURRENT_DATE,
 	descripcion VARCHAR(1000) NOT NULL,
@@ -92,7 +94,7 @@ CREATE TABLE REPORTE (
 );
 
 -- Tabla Calificación
-CREATE TABLE CALIFICACION (
+CREATE TABLE IF NOT EXISTS CALIFICACION (
 	idCalificacion VARCHAR(10),
 	puntaje INT NOT NULL CHECK (puntaje BETWEEN 1 AND 5),
 	comentarios VARCHAR(1000) NULL,
@@ -103,6 +105,16 @@ CREATE TABLE CALIFICACION (
 );
 
 -- Datos mínimos para demostrar la suscripción y las notificaciones Observer
+DELETE FROM NOTIFICACION WHERE id_viaje IN
+	('V001', 'V002', 'V003', 'V004', 'V005', 'V006', 'V007', 'V008',
+	 'V009', 'V010', 'V011', 'V012', 'V013');
+DELETE FROM RESERVA_VIAJE WHERE id_viaje IN
+	('V001', 'V002', 'V003', 'V004', 'V005', 'V006', 'V007', 'V008',
+	 'V009', 'V010', 'V011', 'V012', 'V013');
+DELETE FROM VIAJE WHERE idViaje IN
+	('V001', 'V002', 'V003', 'V004', 'V005', 'V006', 'V007', 'V008',
+	 'V009', 'V010', 'V011', 'V012', 'V013');
+
 INSERT INTO USUARIO (id, nombre, email) VALUES
 	('U001', 'Carlos Mendoza', 'carlos@rutta.local'),
 	('U002', 'Ana Sofía', 'ana@rutta.local')
@@ -133,47 +145,23 @@ ON CONFLICT (placa) DO NOTHING;
 INSERT INTO VIAJE
 	(idViaje, origen, destino, fechaHoraSalida, aporteCupo, cuposDisponibles, estado, id_transportista)
 VALUES
-	('V001', 'Politécnico JIC', 'Parque de Envigado',
-	 CURRENT_DATE + INTERVAL '1 day' + INTERVAL '07:30', 9000, 3, 'Publicado', 'U001')
-ON CONFLICT (idViaje) DO NOTHING;
-
-INSERT INTO VIAJE
-	(idViaje, origen, destino, fechaHoraSalida, aporteCupo, cuposDisponibles, estado, id_transportista)
-VALUES
-	('V008', 'Universidad de Antioquia', 'Laureles',
-	 CURRENT_DATE - INTERVAL '1 day' + INTERVAL '08:00', 7500, 3, 'Finalizado', 'U001')
-ON CONFLICT (idViaje) DO NOTHING;
-
-INSERT INTO RESERVA_VIAJE (id_pasajero, id_viaje)
-VALUES ('U002', 'V008')
-ON CONFLICT (id_pasajero, id_viaje) DO NOTHING;
-
-INSERT INTO VIAJE
-	(idViaje, origen, destino, fechaHoraSalida, aporteCupo, cuposDisponibles, estado, id_transportista)
-VALUES
-	('V002', 'Laureles', 'Universidad de Antioquia',
-	 CURRENT_DATE + INTERVAL '1 day' + INTERVAL '08:15', 7500, 3, 'Publicado', 'U001'),
-	('V003', 'Ciudad del Río', 'El Poblado',
-	 CURRENT_DATE + INTERVAL '1 day' + INTERVAL '09:00', 6000, 2, 'Publicado', 'U001'),
-	('V004', 'Parque de Envigado', 'Politécnico JIC',
-	 CURRENT_DATE + INTERVAL '1 day' + INTERVAL '10:30', 9000, 4, 'Publicado', 'U001'),
-	('V005', 'Estadio', 'El Poblado',
-	 CURRENT_DATE + INTERVAL '1 day' + INTERVAL '13:15', 8000, 3, 'Publicado', 'U001'),
-	('V006', 'El Poblado', 'Laureles',
-	 CURRENT_DATE + INTERVAL '1 day' + INTERVAL '15:45', 8500, 2, 'Publicado', 'U001'),
-	('V007', 'Laureles', 'Parque de Envigado',
-	 CURRENT_DATE + INTERVAL '1 day' + INTERVAL '18:20', 7000, 3, 'Publicado', 'U001')
-ON CONFLICT (idViaje) DO NOTHING;
-
-INSERT INTO VIAJE
-	(idViaje, origen, destino, fechaHoraSalida, aporteCupo, cuposDisponibles, estado, id_transportista)
-VALUES
 	('V009', 'Ciudad del Río', 'El Poblado',
-	 CURRENT_DATE + INTERVAL '1 day' + INTERVAL '08:00', 7000, 3, 'Publicado', 'U003'),
+	 TIMESTAMP '2026-12-12 08:00:00', 7000, 3, 'Publicado', 'U003'),
 	('V010', 'Laureles', 'Universidad de Antioquia',
-	 CURRENT_DATE + INTERVAL '1 day' + INTERVAL '08:45', 6000, 3, 'Publicado', 'U004'),
+	 TIMESTAMP '2026-12-13 08:45:00', 6000, 3, 'Publicado', 'U004'),
 	('V011', 'Parque de Envigado', 'Politécnico JIC',
-	 CURRENT_DATE + INTERVAL '1 day' + INTERVAL '09:30', 8500, 2, 'Publicado', 'U005'),
+	 TIMESTAMP '2026-12-14 09:30:00', 8500, 2, 'Publicado', 'U005'),
 	('V012', 'Estadio', 'El Poblado',
-	 CURRENT_DATE + INTERVAL '1 day' + INTERVAL '10:15', 7500, 4, 'Publicado', 'U006')
-ON CONFLICT (idViaje) DO NOTHING;
+	 TIMESTAMP '2026-12-15 10:15:00', 7500, 4, 'Publicado', 'U006'),
+	('V013', 'Politécnico JIC', 'Parque de Envigado',
+	 TIMESTAMP '2026-12-11 08:30:00', 9000, 3, 'Publicado', 'U001')
+ON CONFLICT (idViaje) DO UPDATE SET
+	origen = EXCLUDED.origen,
+	destino = EXCLUDED.destino,
+	fechaHoraSalida = EXCLUDED.fechaHoraSalida,
+	aporteCupo = EXCLUDED.aporteCupo,
+	cuposDisponibles = EXCLUDED.cuposDisponibles,
+	estado = EXCLUDED.estado,
+	id_transportista = EXCLUDED.id_transportista;
+
+COMMIT;

@@ -93,13 +93,16 @@ function renderRides() {
   else rides.sort((a, b) => when(a.fecha_hora_salida) - when(b.fecha_hora_salida));
 
   $('#ride-count').textContent = `${rides.length} ${rides.length === 1 ? 'viaje disponible' : 'viajes disponibles'}`;
-  $('#ride-list').innerHTML = rides.length ? rides.map((ride) => `
+  $('#ride-list').innerHTML = rides.length ? rides.map((ride) => {
+    const date = dateParts(ride.fecha_hora_salida);
+    return `
     <article class="ride">
       <div class="driver"><div class="avatar">${safe(String(ride.transportista).slice(0, 1))}</div><div><div class="driver-name">${safe(ride.transportista)}</div><div class="rating">● &nbsp;4.9 ★</div></div></div>
-      <div><div class="time">${safe(time(ride.fecha_hora_salida))}</div><div class="route">${safe(ride.origen)} <b>→</b> ${safe(ride.destino)}</div></div>
+      <div><div class="ride-date">${safe(`${date.day} ${date.month} ${date.year}`)}</div><div class="time">${safe(time(ride.fecha_hora_salida))}</div><div class="route">${safe(ride.origen)} <b>→</b> ${safe(ride.destino)}</div></div>
       <div class="seats">♙ &nbsp;${safe(ride.cupos_disponibles)} cupos disponibles</div>
       <div class="price">${safe(money(ride.aporte_cupo))}<small> /cup</small><button class="primary" data-reserve="${safe(ride.id)}">Reservar</button></div>
-    </article>`).join('') : '<div class="empty">No hay viajes para estos filtros.</div>';
+    </article>`;
+  }).join('') : '<div class="empty">No hay viajes para estos filtros.</div>';
 }
 
 function confirmRide(id) {

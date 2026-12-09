@@ -17,8 +17,10 @@ Prototipo minimalista de carpooling con PHP y PostgreSQL. El HTML, CSS y JavaScr
 ## Ejecución local
 
 1. Configura la conexión PostgreSQL en `backend/api/config.local.php` o mediante `RUTTA_DB_*`.
-2. Usa la base existente con las tablas `USUARIO`, `USUARIO_TELEFONO`, `TRANSPORTISTA`, `PASAJERO`, `VEHICULO`, `VIAJE`, `RESERVA_VIAJE` y `NOTIFICACION`. `backend/database.sql` documenta el esquema original e incluye viajes demo para una base vacía; no lo ejecutes sobre una base ya creada.
+2. Ejecuta `backend/database.sql` en la base PostgreSQL que usa la aplicación. Se puede volver a ejecutar con este esquema: reemplaza los viajes demo V001–V013 y sus reservas/notificaciones asociadas; conserva los demás viajes.
 3. Abre `http://localhost/rutta/`.
+
+Al desplegar una actualización, subir los archivos a GitHub no modifica la base de datos del hosting. Ejecuta también `backend/database.sql` en la base PostgreSQL del hosting para sincronizar los viajes demo.
 
 El selector mantiene únicamente los perfiles demo de Ana y Carlos; las tarjetas de viajes también muestran otros transportistas de ejemplo.
 
