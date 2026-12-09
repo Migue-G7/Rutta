@@ -303,8 +303,9 @@ $('#time-form').addEventListener('submit', async (event) => {
 
 $('#publish-form').addEventListener('submit', async (event) => {
   event.preventDefault();
+  const form = event.currentTarget;
   if (currentUser()?.rol !== 'TRANSPORTISTA') return toast('Selecciona el rol Transportista para publicar.');
-  const fields = new FormData(event.currentTarget);
+  const fields = new FormData(form);
   try {
     await request('publish', { method: 'POST', body: {
       usuario_id: state.userId,
@@ -314,7 +315,7 @@ $('#publish-form').addEventListener('submit', async (event) => {
       cupos: Number(fields.get('cupos')),
       aporte_cupo: Number(fields.get('aporte_cupo'))
     } });
-    event.currentTarget.reset();
+    form.reset();
     toast('Viaje publicado.');
     showView('trips');
   } catch (error) { toast(error.message); }
